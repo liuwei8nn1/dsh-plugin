@@ -41,6 +41,7 @@ dsh-plugin/
 | Skill | 目录 | 说明 |
 | --- | --- | --- |
 | `dsh-doc-boot` | [`skills/dsh-doc-boot`](skills/dsh-doc-boot/README.md) | 跨 agent 的 DSH 文档入口 skill：自动定位当前安装的 DSH，提取其内置 `dsh-doc` 文档，供 OpenCode 等其他 agent 开发 DSH 插件时使用 |
+| `memory-capture` | [`skills/memory-capture`](skills/memory-capture/SKILL.md) | 跨 agent 的对话记忆采集 skill：通过零依赖 Node 脚本把要点追加到项目 MemSearch 记忆并重建索引，适用于没有自动采集插件的 Trae / 豆包 |
 
 ## 本地开发与挂载
 
