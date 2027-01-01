@@ -1,13 +1,13 @@
 window.__ModuleLoader__.load({
-  id: "@local/dsh-background-model",
+  id: "@local/dsh-default-config",
   factory: function (require) {
     "use strict";
     var module = { exports: {} };
     var exports = module.exports;
     var React = require("react");
 
-    var ID = "@local/dsh-background-model";
-    var API = "/dsh-background-model/api";
+    var ID = "@local/dsh-default-config";
+    var API = "/dsh-default-config/api";
 
     var DICTS = {
       zh: {
@@ -712,11 +712,11 @@ window.__ModuleLoader__.load({
           if (ctx && typeof ctx.effect === "function" && typeof document !== "undefined") {
             ctx.effect(function () {
               var style = document.createElement("style");
-              style.setAttribute("data-dsh-background-model", "");
+              style.setAttribute("data-dsh-default-config", "");
               style.textContent = STYLES;
               document.head.appendChild(style);
               return function () { try { style.remove(); } catch (e) { /* ignore */ } };
-            }, "dsh-background-model: styles");
+            }, "dsh-default-config: styles");
           }
         } catch (e) { /* ignore */ }
         try {
@@ -724,14 +724,14 @@ window.__ModuleLoader__.load({
             ctx.effect(function () {
               var dispose = ctx.locale.register(ID, DICTS);
               return function () { try { if (typeof dispose === "function") dispose(); } catch (e) { /* ignore */ } };
-            }, "dsh-background-model: dictionaries");
+            }, "dsh-default-config: dictionaries");
           }
         } catch (e) { /* ignore */ }
         var Component = makeComponent(ctx);
         ctx.slots.inject("settings.section", function () {
           return ctx.slots.register({
             name: "settings.section",
-            id: "dsh-background-model",
+            id: "dsh-default-config",
             order: 60,
             label: function () { return t("nav"); },
             locale: ID

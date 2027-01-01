@@ -1,4 +1,4 @@
-// @local/dsh-background-model — host side
+// @local/dsh-default-config — host side
 //
 // Settings backend for:
 //
@@ -23,10 +23,10 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 
-export const name = 'dsh-background-model'
+export const name = 'dsh-default-config'
 export const inject = ['webServer', 'agentDefaultModel', 'modelController']
 
-const API_PATH = '/dsh-background-model/api'
+const API_PATH = '/dsh-default-config/api'
 const PROVIDER_NAME = 'memsearch'
 const SCRIPTS = `import sys, json
 from memsearch.config import set_config_value
@@ -721,12 +721,12 @@ export function apply(ctx, config = {}) {
   }
 
   if (!webServer || typeof webServer.register !== 'function') {
-    ctx.logger?.warn?.('[dsh-background-model] webServer is unavailable; settings API not mounted')
+    ctx.logger?.warn?.('[dsh-default-config] webServer is unavailable; settings API not mounted')
     return
   }
   const register = () => webServer.register({ kind: 'prefix', path: API_PATH, handler })
   if (typeof ctx.effect === 'function') {
-    ctx.effect(register, 'dsh-background-model: api routes')
+    ctx.effect(register, 'dsh-default-config: api routes')
   } else {
     register()
   }

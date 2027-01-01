@@ -1,4 +1,4 @@
-# 默认配置（dsh-background-model）
+# 默认配置（dsh-default-config）
 
 DSH 设置页插件，用来配置 **CLI 后台任务（headless profile）的默认模型**，并可选地为 MemSearch 摘要单独指定直连 API 模型。安装后在 **设置 → 默认配置** 中打开。
 
@@ -30,7 +30,7 @@ DSH 设置页插件，用来配置 **CLI 后台任务（headless profile）的�
 
 | 文件 | 作用 |
 | --- | --- |
-| `index.js` | 宿主侧入口：读写 headless profile 默认模型与 memsearch 配置、解析内置 Provider、提供 `/dsh-background-model/api` 接口 |
+| `index.js` | 宿主侧入口：读写 headless profile 默认模型与 memsearch 配置、解析内置 Provider、提供 `/dsh-default-config/api` 接口 |
 | `client.js` | 客户端设置页（`settings.section`），样式使用 DSH 主题变量并随主题切换 |
 | `cordis.patch.yml` | 把插件挂载到 DSH profile |
 | `locale/*.json` | 设置页菜单标题与描述（`zh-CN` / `en`） |
@@ -41,8 +41,8 @@ DSH 设置页插件，用来配置 **CLI 后台任务（headless profile）的�
 
 1. `package.json` 依赖添加：
    ```json
-   "@local/dsh-background-model": "link:D:/IT_ALAN/gitee/dsh-plugin/plugins/dsh-background-model"
+   "@local/dsh-default-config": "link:D:/IT_ALAN/gitee/dsh-plugin/plugins/dsh-default-config"
    ```
-2. `dsh.profile.bundles` 加入 `@local/dsh-background-model`。
+2. `dsh.profile.bundles` 加入 `@local/dsh-default-config`。
 3. 在 `node_modules/@local/` 下建立指向插件目录的 junction（或执行 pnpm link）。
 4. 重启 DSH。

@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-default-config
+      name: "@local/dsh-default-config"
+      config: {}
