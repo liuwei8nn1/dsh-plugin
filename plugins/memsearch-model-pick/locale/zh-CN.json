@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MemSearch 摘要模型",
+    "description": "设置页：为 MemSearch 插件配置摘要模型，可直接填写 API Key 直连（更省 token）或选用 DSH 子代理模型。",
+    "detail": null
+  }
+}
