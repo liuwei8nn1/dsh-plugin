@@ -11,9 +11,14 @@ window.__ModuleLoader__.load({
 
     var DICTS = {
       zh: {
-        nav: "后台任务默认模型",
-        title: "后台任务默认模型",
-        subtitle: "配置 DSH CLI 后台任务（headless profile）的默认模型；也可为 MemSearch 摘要单独指定直连 API 模型。",
+        nav: "默认配置",
+        title: "默认配置",
+        subtitle: "选择要配置的默认模型：DSH CLI 后台任务（headless profile），或 MemSearch 摘要的直连 API。",
+        targetLabel: "配置对象",
+        targetCli: "CLI 后台任务默认模型（headless）",
+        targetMs: "MemSearch 摘要直连 API",
+        targetMsUnavailable: "（未安装 MemSearch）",
+        msNotInstalledHint: "未检测到 MemSearch 插件（@zilliz/memsearch-dsh），安装后才能配置 MemSearch 摘要模型；目前可先配置 CLI 后台任务默认模型。",
         currentLabel: "当前配置：",
         statusCli: "CLI 后台默认模型：",
         statusMs: "MemSearch 摘要：",
@@ -60,9 +65,14 @@ window.__ModuleLoader__.load({
         retry: "重试"
       },
       en: {
-        nav: "Background task default model",
-        title: "Background task default model",
-        subtitle: "Set the default model for CLI background tasks (headless profile); optionally override the summarization model for MemSearch with a direct API.",
+        nav: "Default configuration",
+        title: "Default configuration",
+        subtitle: "Choose what to configure: the default model for DSH CLI background tasks (headless profile), or a direct API backend for MemSearch summarization.",
+        targetLabel: "Configure",
+        targetCli: "CLI background task default model (headless)",
+        targetMs: "MemSearch summary direct API",
+        targetMsUnavailable: " (MemSearch not installed)",
+        msNotInstalledHint: "MemSearch plugin (@zilliz/memsearch-dsh) was not detected. Install it to configure the MemSearch summary model; you can still configure the CLI background default model.",
         currentLabel: "Current: ",
         statusCli: "CLI background model: ",
         statusMs: "MemSearch summary: ",
@@ -130,7 +140,7 @@ window.__ModuleLoader__.load({
       "  color: var(--msp-text);",
       "  font-size: 13px;",
       "  line-height: 1.5;",
-      "  max-width: 640px;",
+      "  max-width: 760px;",
       "  display: flex;",
       "  flex-direction: column;",
       "  gap: 12px;",
@@ -318,7 +328,7 @@ window.__ModuleLoader__.load({
       return function MemsearchModelPickSettings() {
         var _data = React.useState(null);
         var data = _data[0], setData = _data[1];
-        var _mode = React.useState("direct");
+        var _mode = React.useState("headless");
         var mode = _mode[0], setMode = _mode[1];
         var _direct = React.useState({ baseUrl: "", apiKey: "", model: "" });
         var direct = _direct[0], setDirect = _direct[1];
@@ -338,7 +348,8 @@ window.__ModuleLoader__.load({
         function load() {
           apiCall("state").then(function (st) {
             setData(st);
-            setMode(st.activeMode === "direct" ? "direct" : "headless");
+            var msAvailable = Boolean(st.memsearch && st.memsearch.installed);
+            setMode(st.activeMode === "direct" && msAvailable ? "direct" : "headless");
             setDirect({
               baseUrl: st.direct.baseUrl || "",
               apiKey: st.direct.apiKey || "",
@@ -653,6 +664,24 @@ window.__ModuleLoader__.load({
           )
         );
 
+        var msInstalled = Boolean(data.memsearch && data.memsearch.installed);
+        var targetRow = React.createElement("div", { className: "msp-row" },
+          React.createElement("label", { className: "msp-label" }, t("targetLabel")),
+          React.createElement("select", {
+            className: "msp-select",
+            value: mode,
+            onChange: function (e) {
+              var v = e.target.value;
+              if (v === "direct" && !msInstalled) return;
+              setMode(v);
+              setMsg(null);
+            }
+          },
+            React.createElement("option", { value: "headless" }, t("targetCli")),
+            React.createElement("option", { value: "direct", disabled: !msInstalled }, t("targetMs") + (msInstalled ? "" : t("targetMsUnavailable")))
+          )
+        );
+
         return React.createElement("div", { className: "msp-root" },
           React.createElement("h2", { className: "msp-title" }, t("title")),
           React.createElement("p", { className: "msp-sub" }, t("subtitle")),
@@ -667,20 +696,10 @@ window.__ModuleLoader__.load({
             )
           ),
           data.configError ? React.createElement("div", { className: "msp-msg is-err" }, "memsearch 配置读取失败：" + data.configError) : null,
-          React.createElement("div", { className: "msp-tabs" },
-            React.createElement("button", {
-              type: "button",
-              className: "msp-tab" + (mode === "direct" ? " is-active" : ""),
-              onClick: function () { setMode("direct"); setMsg(null); }
-            }, t("modeDirect")),
-            React.createElement("button", {
-              type: "button",
-              className: "msp-tab" + (mode === "headless" ? " is-active" : ""),
-              onClick: function () { setMode("headless"); setMsg(null); }
-            }, t("modeHeadless"))
-          ),
+          targetRow,
+          !msInstalled ? React.createElement("p", { className: "msp-sub" }, t("msNotInstalledHint")) : null,
           msgEl,
-          mode === "direct" ? directPanel : headlessPanel,
+          mode === "direct" && msInstalled ? directPanel : headlessPanel,
           React.createElement("p", { className: "msp-sub" }, t("restartHint"))
         );
       };

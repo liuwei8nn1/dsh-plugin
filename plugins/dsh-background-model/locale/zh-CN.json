@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "后台任务默认模型",
-    "description": "设置页：配置 DSH CLI 后台任务（headless profile）的默认模型，也可为 MemSearch 摘要单独指定直连 API 模型。",
+    "title": "默认配置",
+    "description": "设置页：配置 DSH CLI 后台任务（headless profile）的默认模型；安装 MemSearch 后，也可为 MemSearch 摘要指定直连 API 模型。",
     "detail": null
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Background task default model",
-    "description": "Settings page for the DSH CLI background (headless profile) default model, with an optional direct API backend for MemSearch summarization.",
+    "title": "Default configuration",
+    "description": "Settings page for the DSH CLI background (headless profile) default model; once MemSearch is installed, also lets you set a direct API backend for MemSearch summarization.",
     "detail": null
   }
 }

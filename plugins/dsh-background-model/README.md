@@ -1,10 +1,12 @@
-# 后台任务默认模型设置（dsh-background-model）
+# 默认配置（dsh-background-model）
 
-DSH 设置页插件，用来配置 **CLI 后台任务（headless profile）的默认模型**，并可选地为 MemSearch 摘要单独指定直连 API 模型。安装后在 **设置 → 后台任务默认模型** 中打开。
+DSH 设置页插件，用来配置 **CLI 后台任务（headless profile）的默认模型**，并可选地为 MemSearch 摘要单独指定直连 API 模型。安装后在 **设置 → 默认配置** 中打开。
+
+页面顶部先显示当前生效的两项配置状态，再用一个「配置对象」下拉框切换要编辑的部分（默认选中 CLI 后台任务；未检测到 MemSearch 插件时，MemSearch 选项置灰不可选，保存时宿主侧也会再次校验）。
 
 ## 配置对象说明
 
-| 页签 | 作用范围 | 写入位置 |
+| 配置对象 | 作用范围 | 写入位置 |
 | --- | --- | --- |
 | CLI 后台默认模型 | headless profile 的默认模型：所有通过 `dsh --profile headless` 启动的一次性后台任务都会使用它（包括 MemSearch 的摘要与维护任务），不影响 desktop / web profile 的全局默认模型 | `~/.dsh/profiles/headless/cordis.patch.yml` 的 `agent-default-model`，并把 `plugins.dsh.summarize.enabled` 设为 `false` |
 | 直连 API（MemSearch） | 仅对 MemSearch 摘要生效：用 API Key 直接调用模型接口生成摘要，不启动子代理，token 消耗更低 | `~/.memsearch/config.toml` 的 `[plugins.dsh.summarize]` 与 `[llm.providers.memsearch]`（`type = "openai"`，调用 `/chat/completions`） |

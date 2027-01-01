@@ -52,6 +52,21 @@ function settingsYamlPath() {
   return join(dshHome(), 'settings.yaml')
 }
 
+/**
+ * Whether the MemSearch DSH plugin (@zilliz/memsearch-dsh) is installed in any
+ * DSH profile (or the DSH home itself). Only then does configuring the direct
+ * summarization API make sense.
+ */
+function memsearchInstalled() {
+  const roots = [
+    join(dshHome(), 'node_modules'),
+    join(dshHome(), 'profiles', 'desktop', 'node_modules'),
+    join(dshHome(), 'profiles', 'web', 'node_modules'),
+    join(dshHome(), 'profiles', 'headless', 'node_modules'),
+  ]
+  return roots.some(root => existsSync(join(root, '@zilliz', 'memsearch-dsh', 'package.json')))
+}
+
 /** Resolve an executable on PATH (Windows PATHEXT aware) or ~/.local/bin. */
 function findExecutable(command) {
   const exts = process.platform === 'win32'
@@ -500,9 +515,12 @@ export function apply(ctx, config = {}) {
   const modelController = ctx.modelController
 
   async function buildState() {
+    const msInstalled = memsearchInstalled()
     let cfg = {}
     let configError = null
-    try { cfg = await readMemsearchConfig() } catch (error) { configError = errMsg(error) }
+    if (msInstalled) {
+      try { cfg = await readMemsearchConfig() } catch (error) { configError = errMsg(error) }
+    }
 
     const summarize = cfg?.plugins?.dsh?.summarize || {}
     const provider = cfg?.llm?.providers?.[PROVIDER_NAME] || {}
@@ -524,7 +542,9 @@ export function apply(ctx, config = {}) {
     try { selection = agentDefaultModel.currentSelection?.() || null } catch { /* ignore */ }
 
     let builtinProviders = []
-    try { builtinProviders = await listChatBuiltinProviders(ctx) } catch { builtinProviders = [] }
+    if (msInstalled) {
+      try { builtinProviders = await listChatBuiltinProviders(ctx) } catch { builtinProviders = [] }
+    }
 
     const headlessPatch = readHeadlessModel()
     const directActive = Boolean(summarize.provider) && summarize.enabled !== false
@@ -557,6 +577,7 @@ export function apply(ctx, config = {}) {
       configError,
       providerName: PROVIDER_NAME,
       configPath: join(homedir(), '.memsearch', 'config.toml'),
+      memsearch: { installed: msInstalled },
       headlessPatchPath: headlessPatchPath(),
       activeMode: directActive ? 'direct' : 'headless',
       direct: {
@@ -582,6 +603,9 @@ export function apply(ctx, config = {}) {
   }
 
   async function saveDirect(params) {
+    if (!memsearchInstalled()) {
+      throw new Error('未检测到 MemSearch 插件（@zilliz/memsearch-dsh），请先安装后再配置直连摘要。')
+    }
     let baseUrl
     let model
     let apiKey
@@ -626,7 +650,9 @@ export function apply(ctx, config = {}) {
     const model = String(params.model || '').trim()
     if (!prov || !model) throw new Error('请选择 Provider 和 Model')
     writeHeadlessModel(prov, model)
-    await writeMemsearchConfig({ 'plugins.dsh.summarize.enabled': 'false' })
+    if (memsearchInstalled()) {
+      await writeMemsearchConfig({ 'plugins.dsh.summarize.enabled': 'false' })
+    }
     return {
       ok: true,
       note: '已保存 CLI 后台默认模型（headless profile）。',
