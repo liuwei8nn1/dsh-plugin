@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-background-model
+      name: "@local/dsh-background-model"
+      config: {}

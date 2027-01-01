@@ -29,7 +29,7 @@ dsh-plugin/
 
 | 插件 | 目录 | 说明 |
 | --- | --- | --- |
-| `@local/memsearch-model-pick` | [`plugins/memsearch-model-pick`](plugins/memsearch-model-pick/README.md) | MemSearch 摘要模型设置：直连 API、DSH 内置 Chat 协议模型、DSH 子代理 |
+| `@local/dsh-background-model` | [`plugins/dsh-background-model`](plugins/dsh-background-model/README.md) | CLI 后台任务（headless profile）默认模型设置；可选为 MemSearch 摘要指定直连 API |
 
 ## 本地开发与挂载
 
@@ -37,10 +37,10 @@ dsh-plugin/
 
 1. 在 DSH profile（例如 `~/.dsh/profiles/desktop`）的 `package.json` 依赖中添加：
    ```json
-   "@local/memsearch-model-pick": "link:D:/IT_ALAN/gitee/dsh-plugin/plugins/memsearch-model-pick"
+   "@local/dsh-background-model": "link:D:/IT_ALAN/gitee/dsh-plugin/plugins/dsh-background-model"
    ```
-   并把 `@local/memsearch-model-pick` 加入 `dsh.profile.bundles`。
-2. 在 `~/.dsh/profiles/desktop/node_modules/@local/` 下建立指向 `plugins/memsearch-model-pick` 的 junction（或使用 pnpm link）。
+   并把 `@local/dsh-background-model` 加入 `dsh.profile.bundles`。
+2. 在 `~/.dsh/profiles/desktop/node_modules/@local/` 下建立指向 `plugins/dsh-background-model` 的 junction（或使用 pnpm link）。
 3. 重启 DSH 使宿主侧与客户端改动生效。
 
 不同电脑上的仓库路径可能不同，`link:` 路径与 junction 请按本机实际路径填写。

@@ -1,7 +1,0 @@
-{
-  "meta": {
-    "title": "MemSearch summarization model",
-    "description": "Settings page to configure the MemSearch summarizer model: use a direct API key (cheaper in tokens) or pick a DSH sub-agent model.",
-    "detail": null
-  }
-}

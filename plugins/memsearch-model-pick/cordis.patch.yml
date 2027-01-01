@@ -1,4 +1,0 @@
-- insert:
-    - id: memsearch-model-pick
-      name: "@local/memsearch-model-pick"
-      config: {}

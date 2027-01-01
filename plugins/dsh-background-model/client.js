@@ -1,23 +1,26 @@
 window.__ModuleLoader__.load({
-  id: "@local/memsearch-model-pick",
+  id: "@local/dsh-background-model",
   factory: function (require) {
     "use strict";
     var module = { exports: {} };
     var exports = module.exports;
     var React = require("react");
 
-    var ID = "@local/memsearch-model-pick";
-    var API = "/memsearch-model-pick/api";
+    var ID = "@local/dsh-background-model";
+    var API = "/dsh-background-model/api";
 
     var DICTS = {
       zh: {
-        nav: "MemSearch 摘要模型",
-        title: "MemSearch 摘要模型",
-        subtitle: "配置 MemSearch 插件每回合写摘要时使用的模型。",
-        currentLabel: "当前生效：",
-        modeDirect: "直连 API",
-        modeHeadless: "DSH 子代理",
-        directDesc: "用 API Key 直接调用模型接口生成摘要：每次只发送摘要提示词和本轮对话（最多 6000 字符），不启动子代理，token 消耗明显更低。",
+        nav: "后台任务默认模型",
+        title: "后台任务默认模型",
+        subtitle: "配置 DSH CLI 后台任务（headless profile）的默认模型；也可为 MemSearch 摘要单独指定直连 API 模型。",
+        currentLabel: "当前配置：",
+        statusCli: "CLI 后台默认模型：",
+        statusMs: "MemSearch 摘要：",
+        msFollowsCli: "跟随 CLI 后台默认模型",
+        modeDirect: "直连 API（MemSearch）",
+        modeHeadless: "CLI 后台默认模型",
+        directDesc: "仅对 MemSearch 摘要生效：用 API Key 直接调用模型接口生成摘要，每次只发送摘要提示词和本轮对话（最多 6000 字符），不启动子代理，token 消耗明显更低。",
         builtinSource: "内置模型",
         builtinManual: "手动填写（自定义 Base URL / Key）",
         builtinOnlyChat: "只列出 DSH 中 openai-completions（Chat Completions）协议的 Provider；使用 Responses 协议的网关和 ACP 子代理不会出现在这里。",
@@ -26,7 +29,7 @@ window.__ModuleLoader__.load({
         builtinKeyHint: "Key 不在此处显示，保存时由 DSH 凭据库解析并写入本机 ~/.memsearch/config.toml（明文）。",
         builtinKeyMissing: "DSH 凭据中没有 {ref} 的值，请先在模型设置中配置该 Provider 的 Key，或改用手动填写。",
         builtinNoModels: "该 Provider 没有配置模型",
-        headlessDesc: "启动完整的 DSH headless 子代理写摘要：复用 DSH 的模型列表和凭据、无需填 Key，但每次都会带上整套子代理系统提示和工具定义，token 消耗明显更高。",
+        headlessDesc: "把所选模型写入 headless profile 的 agent-default-model：所有通过 dsh --profile headless 启动的一次性后台任务都会使用它（包括 MemSearch 的摘要与维护任务），复用 DSH 的模型列表和凭据、无需填 Key；缺点是每次都会带上整套子代理系统提示和工具定义，token 消耗明显更高。",
         baseUrl: "Base URL",
         baseUrlPh: "https://api.example.com/v1（OpenAI 兼容）",
         apiKey: "API Key",
@@ -37,10 +40,10 @@ window.__ModuleLoader__.load({
         fetchModels: "拉取模型",
         fetching: "正在拉取模型…",
         saveDirect: "保存并启用直连",
-        saveHeadless: "保存并启用子代理",
+        saveHeadless: "保存为 CLI 后台默认模型",
         saving: "保存中…",
         saved: "已保存。重启 DSH 后生效。",
-        restartHint: "保存后需要重启 DSH，MemSearch 才会重新读取摘要配置。",
+        restartHint: "保存后需要重启 DSH，相关后台任务才会使用新模型。",
         needBaseUrl: "请先填写 Base URL。",
         needModel: "请填写或选择模型。",
         fetched: "已拉取 {n} 个模型，可在模型输入框中选择。",
@@ -52,18 +55,21 @@ window.__ModuleLoader__.load({
         modelPh2: "选择 Model",
         noCatalog: "没有可用的 DSH 模型，请先在 Models 页添加。",
         settingsYamlWarn: "注意：~/.dsh/settings.yaml 中已有 agent-default-model，它的优先级高于此处保存的配置。",
-        directActive: "直连 API（custom-llm）",
-        headlessActive: "DSH 子代理（dsh-headless）",
+        directActive: "MemSearch 直连（custom-llm）",
+        headlessActive: "CLI 后台默认模型（headless）",
         retry: "重试"
       },
       en: {
-        nav: "MemSearch summarization model",
-        title: "MemSearch summarization model",
-        subtitle: "Choose which model the MemSearch plugin uses to summarize each turn.",
-        currentLabel: "Active: ",
-        modeDirect: "Direct API",
-        modeHeadless: "DSH sub-agent",
-        directDesc: "Calls the model API directly with your API key: each summary only sends the summarize prompt and this turn's transcript (up to 6000 chars), without booting a sub-agent. Much cheaper in tokens.",
+        nav: "Background task default model",
+        title: "Background task default model",
+        subtitle: "Set the default model for CLI background tasks (headless profile); optionally override the summarization model for MemSearch with a direct API.",
+        currentLabel: "Current: ",
+        statusCli: "CLI background model: ",
+        statusMs: "MemSearch summary: ",
+        msFollowsCli: "follows CLI background model",
+        modeDirect: "Direct API (MemSearch)",
+        modeHeadless: "CLI background model",
+        directDesc: "Applies to MemSearch summarization only: calls the model API directly with your API key; each summary only sends the summarize prompt and this turn's transcript (up to 6000 chars), without booting a sub-agent. Much cheaper in tokens.",
         builtinSource: "DSH model",
         builtinManual: "Manual entry (custom Base URL / Key)",
         builtinOnlyChat: "Only DSH providers using the openai-completions (Chat Completions) protocol are listed; Responses-protocol gateways and ACP sub-agents are not shown here.",
@@ -72,7 +78,7 @@ window.__ModuleLoader__.load({
         builtinKeyHint: "The key is not shown here. On save, DSH's credential store resolves it and writes it to ~/.memsearch/config.toml in plain text.",
         builtinKeyMissing: "DSH has no value for {ref}. Configure the provider key in Models settings first, or use manual entry.",
         builtinNoModels: "This provider has no models configured",
-        headlessDesc: "Boots a full DSH headless sub-agent to summarize: reuses DSH models and credentials without entering a key, but sends the whole sub-agent system prompt and tool definitions every time. Much heavier in tokens.",
+        headlessDesc: "Writes the selected model to the headless profile's agent-default-model: every one-shot `dsh --profile headless` background job uses it (including MemSearch summarization and maintenance). It reuses DSH models and credentials without a key, but sends the full sub-agent system prompt and tool definitions every time, so token usage is much higher.",
         baseUrl: "Base URL",
         baseUrlPh: "https://api.example.com/v1 (OpenAI-compatible)",
         apiKey: "API Key",
@@ -83,10 +89,10 @@ window.__ModuleLoader__.load({
         fetchModels: "Fetch models",
         fetching: "Fetching models…",
         saveDirect: "Save & use direct API",
-        saveHeadless: "Save & use sub-agent",
+        saveHeadless: "Save as CLI background model",
         saving: "Saving…",
         saved: "Saved. Restart DSH to apply.",
-        restartHint: "Restart DSH after saving so MemSearch reloads its summarize backend.",
+        restartHint: "Restart DSH after saving so background tasks pick up the new model.",
         needBaseUrl: "Please enter a Base URL first.",
         needModel: "Please enter or pick a model.",
         fetched: "Fetched {n} models; pick one in the model field.",
@@ -98,8 +104,8 @@ window.__ModuleLoader__.load({
         modelPh2: "Select model",
         noCatalog: "No DSH models available. Add one on the Models page first.",
         settingsYamlWarn: "Note: ~/.dsh/settings.yaml already sets agent-default-model, which takes priority over the value saved here.",
-        directActive: "Direct API (custom-llm)",
-        headlessActive: "DSH sub-agent (dsh-headless)",
+        directActive: "MemSearch direct (custom-llm)",
+        headlessActive: "CLI background model (headless)",
         retry: "Retry"
       }
     };
@@ -136,8 +142,8 @@ window.__ModuleLoader__.load({
       ".msp-sub { margin: 0; font-size: 12px; line-height: 18px; color: var(--msp-text-2); }",
       ".msp-card {",
       "  display: flex;",
-      "  align-items: center;",
-      "  flex-wrap: wrap;",
+      "  flex-direction: column;",
+      "  align-items: flex-start;",
       "  gap: 4px;",
       "  padding: 10px 12px;",
       "  border-radius: 10px;",
@@ -145,8 +151,9 @@ window.__ModuleLoader__.load({
       "  background: var(--dsw-alias-settings-card-fill, var(--msp-card));",
       "  font-size: 13px;",
       "}",
+      ".msp-status-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; min-width: 0; }",
       ".msp-card-label { color: var(--msp-text-2); }",
-      ".msp-card strong { color: var(--msp-text); font-weight: 600; }",
+      ".msp-card strong { color: var(--msp-text); font-weight: 600; word-break: break-all; }",
       ".msp-tabs { display: flex; gap: 8px; }",
       ".msp-tab {",
       "  appearance: none;",
@@ -451,9 +458,10 @@ window.__ModuleLoader__.load({
           );
         }
 
-        var statusText = data.activeMode === "direct"
+        var statusCliText = (data.headless.provider || "—") + " / " + (data.headless.model || "—");
+        var statusMsText = data.activeMode === "direct"
           ? t("directActive") + " · " + (data.direct.model || "—")
-          : t("headlessActive") + " · " + (data.headless.provider || "—") + " / " + (data.headless.model || "—");
+          : t("msFollowsCli");
 
         var groups = (data.catalog && data.catalog.groups) || [];
         var headlessGroup = null;
@@ -649,8 +657,14 @@ window.__ModuleLoader__.load({
           React.createElement("h2", { className: "msp-title" }, t("title")),
           React.createElement("p", { className: "msp-sub" }, t("subtitle")),
           React.createElement("div", { className: "msp-card" },
-            React.createElement("span", { className: "msp-card-label" }, t("currentLabel")),
-            React.createElement("strong", null, statusText)
+            React.createElement("div", { className: "msp-status-line" },
+              React.createElement("span", { className: "msp-card-label" }, t("statusCli")),
+              React.createElement("strong", null, statusCliText)
+            ),
+            React.createElement("div", { className: "msp-status-line" },
+              React.createElement("span", { className: "msp-card-label" }, t("statusMs")),
+              React.createElement("strong", null, statusMsText)
+            )
           ),
           data.configError ? React.createElement("div", { className: "msp-msg is-err" }, "memsearch 配置读取失败：" + data.configError) : null,
           React.createElement("div", { className: "msp-tabs" },
@@ -679,11 +693,11 @@ window.__ModuleLoader__.load({
           if (ctx && typeof ctx.effect === "function" && typeof document !== "undefined") {
             ctx.effect(function () {
               var style = document.createElement("style");
-              style.setAttribute("data-memsearch-model-pick", "");
+              style.setAttribute("data-dsh-background-model", "");
               style.textContent = STYLES;
               document.head.appendChild(style);
               return function () { try { style.remove(); } catch (e) { /* ignore */ } };
-            }, "memsearch-model-pick: styles");
+            }, "dsh-background-model: styles");
           }
         } catch (e) { /* ignore */ }
         try {
@@ -691,14 +705,14 @@ window.__ModuleLoader__.load({
             ctx.effect(function () {
               var dispose = ctx.locale.register(ID, DICTS);
               return function () { try { if (typeof dispose === "function") dispose(); } catch (e) { /* ignore */ } };
-            }, "memsearch-model-pick: dictionaries");
+            }, "dsh-background-model: dictionaries");
           }
         } catch (e) { /* ignore */ }
         var Component = makeComponent(ctx);
         ctx.slots.inject("settings.section", function () {
           return ctx.slots.register({
             name: "settings.section",
-            id: "memsearch-model-pick",
+            id: "dsh-background-model",
             order: 60,
             label: function () { return t("nav"); },
             locale: ID

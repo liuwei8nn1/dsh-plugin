@@ -1,19 +1,19 @@
-// @local/memsearch-model-pick — host side
+// @local/dsh-background-model — host side
 //
-// Settings backend for the MemSearch (memsearch-dsh) summarizer model.
+// Settings backend for:
 //
-// Two backends can be configured from the settings page:
+//   1. the headless profile's default model (CLI/background tasks). The model
+//      is written to ~/.dsh/profiles/headless/cordis.patch.yml
+//      (agent-default-model), so it does not change the user's global default
+//      model in other profiles. Every `dsh --profile headless` one-shot job
+//      uses it (including MemSearch's dsh-headless summarizer/maintenance).
 //
-//   1. direct (custom-llm): a lightweight direct API call made by memsearch's
-//      summarize.py. Settings are written to ~/.memsearch/config.toml:
+//   2. optional direct (custom-llm) summarization for MemSearch only: a
+//      lightweight direct API call made by memsearch's summarize.py. Settings
+//      are written to ~/.memsearch/config.toml:
 //        [plugins.dsh.summarize] provider/model/enabled
 //        [llm.providers.memsearch] type/base_url/api_key/model
 //      The API key is stored in the local config.toml (plain text).
-//
-//   2. headless (dsh-headless): boots a one-shot `dsh --profile headless`
-//      sub-agent. The model is written to the headless profile's
-//      cordis.patch.yml (agent-default-model) so it does not change the
-//      user's global default model.
 //
 // A DSH restart is required for the memsearch-dsh plugin to re-resolve its
 // summarize backend after saving.
@@ -23,10 +23,10 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 
-export const name = 'memsearch-model-pick'
+export const name = 'dsh-background-model'
 export const inject = ['webServer', 'agentDefaultModel', 'modelController']
 
-const API_PATH = '/memsearch-model-pick/api'
+const API_PATH = '/dsh-background-model/api'
 const PROVIDER_NAME = 'memsearch'
 const SCRIPTS = `import sys, json
 from memsearch.config import set_config_value
@@ -629,7 +629,7 @@ export function apply(ctx, config = {}) {
     await writeMemsearchConfig({ 'plugins.dsh.summarize.enabled': 'false' })
     return {
       ok: true,
-      note: '已保存 DSH 子代理模型。',
+      note: '已保存 CLI 后台默认模型（headless profile）。',
     }
   }
 
@@ -695,12 +695,12 @@ export function apply(ctx, config = {}) {
   }
 
   if (!webServer || typeof webServer.register !== 'function') {
-    ctx.logger?.warn?.('[memsearch-model-pick] webServer is unavailable; settings API not mounted')
+    ctx.logger?.warn?.('[dsh-background-model] webServer is unavailable; settings API not mounted')
     return
   }
   const register = () => webServer.register({ kind: 'prefix', path: API_PATH, handler })
   if (typeof ctx.effect === 'function') {
-    ctx.effect(register, 'memsearch-model-pick: api routes')
+    ctx.effect(register, 'dsh-background-model: api routes')
   } else {
     register()
   }
