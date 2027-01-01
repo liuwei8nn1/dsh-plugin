@@ -15,6 +15,11 @@ dsh-plugin/
 │     ├─ locale/            # 设置页菜单与说明文案（如需要）
 │     ├─ icon.svg           # 插件图标（如需要）
 │     └─ README.md          # 插件说明、安装与配置
+├─ skills/
+│  └─ <skill-name>/        # 跨 agent 复用的入口 skill
+│     ├─ SKILL.md
+│     ├─ *.mjs             # 如需脚本
+│     └─ README.md
 ├─ .gitignore
 └─ README.md
 ```
@@ -30,6 +35,12 @@ dsh-plugin/
 | 插件 | 目录 | 说明 |
 | --- | --- | --- |
 | `@local/dsh-default-config` | [`plugins/dsh-default-config`](plugins/dsh-default-config/README.md) | 默认配置：CLI 后台任务（headless profile）默认模型，以及 MemSearch 默认配置（可选直连 API、摘要提示词） |
+
+## Skills
+
+| Skill | 目录 | 说明 |
+| --- | --- | --- |
+| `dsh-doc-boot` | [`skills/dsh-doc-boot`](skills/dsh-doc-boot/README.md) | 跨 agent 的 DSH 文档入口 skill：自动定位当前安装的 DSH，提取其内置 `dsh-doc` 文档，供 OpenCode 等其他 agent 开发 DSH 插件时使用 |
 
 ## 本地开发与挂载
 
