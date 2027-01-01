@@ -1,17 +1,18 @@
 {
   "name": "@local/dsh-default-config",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "DSH settings page for the CLI background (headless) default model and an optional direct API backend for MemSearch summarization.",
+  "description": "DSH settings page for the CLI background (headless) default model and MemSearch defaults (optional direct API and summarization prompt).",
   "type": "module",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
+    "./assets/*": "./assets/*",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "assets/*", "icon.svg"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {

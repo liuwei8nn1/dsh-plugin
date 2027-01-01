@@ -29,7 +29,7 @@ dsh-plugin/
 
 | 插件 | 目录 | 说明 |
 | --- | --- | --- |
-| `@local/dsh-default-config` | [`plugins/dsh-default-config`](plugins/dsh-default-config/README.md) | CLI 后台任务（headless profile）默认模型设置；可选为 MemSearch 摘要指定直连 API |
+| `@local/dsh-default-config` | [`plugins/dsh-default-config`](plugins/dsh-default-config/README.md) | 默认配置：CLI 后台任务（headless profile）默认模型，以及 MemSearch 默认配置（可选直连 API、摘要提示词） |
 
 ## 本地开发与挂载
 

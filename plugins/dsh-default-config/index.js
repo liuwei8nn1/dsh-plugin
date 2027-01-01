@@ -19,15 +19,19 @@
 // summarize backend after saving.
 
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, unlinkSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { delimiter, dirname, join } from 'node:path'
+import { delimiter, dirname, isAbsolute, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const name = 'dsh-default-config'
 export const inject = ['webServer', 'agentDefaultModel', 'modelController']
 
 const API_PATH = '/dsh-default-config/api'
 const PROVIDER_NAME = 'memsearch'
+const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
+const BUNDLED_SUMMARIZE_DEFAULT = join(PLUGIN_DIR, 'assets', 'memsearch-summarize.default.txt')
 const SCRIPTS = `import sys, json
 from memsearch.config import set_config_value
 data = json.loads(sys.stdin.read())
@@ -53,18 +57,28 @@ function settingsYamlPath() {
 }
 
 /**
- * Whether the MemSearch DSH plugin (@zilliz/memsearch-dsh) is installed in any
- * DSH profile (or the DSH home itself). Only then does configuring the direct
- * summarization API make sense.
+ * All installed copies of the MemSearch DSH plugin (@zilliz/memsearch-dsh)
+ * across DSH home and profiles. Only when at least one exists does configuring
+ * the MemSearch defaults make sense.
  */
+function memsearchInstalledRoots() {
+  const roots = []
+  const push = root => {
+    if (roots.includes(root)) return
+    try {
+      if (existsSync(join(root, 'package.json'))) roots.push(root)
+    } catch { /* ignore */ }
+  }
+  if (process.env.DSH_PROFILE) push(join(dshHome(), 'profiles', process.env.DSH_PROFILE, 'node_modules', '@zilliz', 'memsearch-dsh'))
+  push(join(dshHome(), 'node_modules', '@zilliz', 'memsearch-dsh'))
+  for (const profile of ['desktop', 'web', 'headless']) {
+    push(join(dshHome(), 'profiles', profile, 'node_modules', '@zilliz', 'memsearch-dsh'))
+  }
+  return roots
+}
+
 function memsearchInstalled() {
-  const roots = [
-    join(dshHome(), 'node_modules'),
-    join(dshHome(), 'profiles', 'desktop', 'node_modules'),
-    join(dshHome(), 'profiles', 'web', 'node_modules'),
-    join(dshHome(), 'profiles', 'headless', 'node_modules'),
-  ]
-  return roots.some(root => existsSync(join(root, '@zilliz', 'memsearch-dsh', 'package.json')))
+  return memsearchInstalledRoots().length > 0
 }
 
 /** Resolve an executable on PATH (Windows PATHEXT aware) or ~/.local/bin. */
@@ -139,6 +153,220 @@ async function writeMemsearchConfig(entries) {
   })
   if (res.code !== 0) {
     throw new Error((res.stderr || res.stdout || 'memsearch config write failed').trim().slice(0, 400))
+  }
+}
+
+// ---------------------------------------------------------------------------
+// MemSearch summarize prompt sync
+//
+// memsearch-dsh reads its own prompts/summarize.txt for both:
+//   - dsh-headless summarization (always)
+//   - custom-llm direct summarization (unless [prompts] summarize points to a
+//     readable custom file, which takes priority)
+//
+// We allow editing that built-in file from the settings page, but upgrades or
+// reinstalls wipe node_modules. The user's edited version is kept in the DSH
+// plugin-data directory, a copy of the native default is bundled inside this
+// plugin as the restore fallback, and MD5 hashes detect replaced files on load.
+// ---------------------------------------------------------------------------
+
+function md5Hex(text) {
+  return createHash('md5').update(text, 'utf8').digest('hex')
+}
+
+function pluginDataDir() {
+  return join(dshHome(), 'plugin-data', 'dsh-default-config')
+}
+
+function customPromptPath() {
+  return join(pluginDataDir(), 'summarize.custom.txt')
+}
+
+function upstreamDefaultPromptPath() {
+  return join(pluginDataDir(), 'summarize.upstream-default.txt')
+}
+
+function promptStatePath() {
+  return join(pluginDataDir(), 'state.json')
+}
+
+function readTextFile(file) {
+  try {
+    if (!existsSync(file) || !statSync(file).isFile()) return null
+    return readFileSync(file, 'utf8')
+  } catch {
+    return null
+  }
+}
+
+function writeTextFile(file, text) {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, text, 'utf8')
+}
+
+function readPromptState() {
+  try {
+    const parsed = JSON.parse(readFileSync(promptStatePath(), 'utf8'))
+    const hashes = parsed && typeof parsed.appliedHashes === 'object' && parsed.appliedHashes ? parsed.appliedHashes : {}
+    return { appliedHashes: { ...hashes } }
+  } catch {
+    return { appliedHashes: {} }
+  }
+}
+
+function writePromptState(state) {
+  writeTextFile(promptStatePath(), JSON.stringify(state, null, 2) + '\n')
+}
+
+function installedPromptPaths() {
+  return memsearchInstalledRoots().map(root => join(root, 'prompts', 'summarize.txt'))
+}
+
+/**
+ * Keep all installed memsearch-dsh summarize.txt files in sync with the user's
+ * saved version. When a file differs from what we last applied, it is treated
+ * as a fresh upstream default (plugin upgraded/reinstalled): snapshot it as
+ * the latest native default, then re-apply the user's custom version if any.
+ */
+function syncBuiltinPrompt() {
+  const promptPaths = installedPromptPaths()
+  const custom = readTextFile(customPromptPath())
+  const customHash = custom === null ? null : md5Hex(custom)
+  const state = readPromptState()
+  const hashes = state.appliedHashes
+  let changed = false
+  let upstreamDefault = null
+
+  for (const promptPath of promptPaths) {
+    const current = readTextFile(promptPath)
+    const currentHash = current === null ? null : md5Hex(current)
+    const expected = hashes[promptPath]
+
+    if (current !== null && expected && currentHash === expected) continue
+
+    // Content that is neither our custom version nor what we last applied is
+    // a newly installed/upgraded upstream default: snapshot it before anything
+    // overwrites it.
+    if (current !== null && (customHash === null || currentHash !== customHash)) {
+      if (upstreamDefault === null || current !== upstreamDefault) {
+        const knownDefault = readTextFile(upstreamDefaultPromptPath())
+        if (current !== knownDefault) writeTextFile(upstreamDefaultPromptPath(), current)
+        upstreamDefault = current
+      }
+    }
+
+    if (custom !== null) {
+      writeTextFile(promptPath, custom)
+      hashes[promptPath] = customHash
+      changed = true
+    } else if (current !== null) {
+      hashes[promptPath] = currentHash
+      changed = true
+    } else {
+      const bundled = readTextFile(BUNDLED_SUMMARIZE_DEFAULT)
+      if (bundled !== null) {
+        writeTextFile(promptPath, bundled)
+        hashes[promptPath] = md5Hex(bundled)
+        const knownDefault = readTextFile(upstreamDefaultPromptPath())
+        if (knownDefault === null) writeTextFile(upstreamDefaultPromptPath(), bundled)
+        changed = true
+      }
+    }
+  }
+
+  if (changed) writePromptState({ appliedHashes: hashes })
+  return { promptPaths, custom, customHash }
+}
+
+function applyCustomBuiltinPrompt(text) {
+  const customHash = md5Hex(text)
+  writeTextFile(customPromptPath(), text)
+  const promptPaths = installedPromptPaths()
+  const hashes = {}
+  for (const promptPath of promptPaths) {
+    writeTextFile(promptPath, text)
+    hashes[promptPath] = customHash
+  }
+  writePromptState({ appliedHashes: hashes })
+}
+
+function restoreBuiltinPromptDefault() {
+  // Let sync capture any freshly upgraded upstream default first.
+  syncBuiltinPrompt()
+  const defaultText = readTextFile(upstreamDefaultPromptPath())
+    ?? readTextFile(BUNDLED_SUMMARIZE_DEFAULT)
+  if (defaultText === null) throw new Error('找不到 MemSearch 原生默认提示词备份，无法恢复默认。')
+  try { unlinkSync(customPromptPath()) } catch { /* already absent */ }
+  const defaultHash = md5Hex(defaultText)
+  const promptPaths = installedPromptPaths()
+  const hashes = {}
+  for (const promptPath of promptPaths) {
+    writeTextFile(promptPath, defaultText)
+    hashes[promptPath] = defaultHash
+  }
+  writeTextFile(upstreamDefaultPromptPath(), defaultText)
+  writePromptState({ appliedHashes: hashes })
+  return defaultText
+}
+
+/** Inspect the `[prompts] summarize` file path configured in memsearch config. */
+function inspectDirectPrompt(rawValue) {
+  const raw = String(rawValue || '').trim()
+  const out = {
+    configured: Boolean(raw),
+    rawPath: raw,
+    path: '',
+    relative: false,
+    exists: false,
+    content: '',
+    error: null,
+  }
+  if (!raw) return out
+  let expanded = raw
+  if (expanded === '~') expanded = homedir()
+  else if (/^~[\\/]/.test(expanded)) expanded = join(homedir(), expanded.slice(2))
+  out.path = expanded
+  if (!isAbsolute(expanded)) {
+    out.relative = true
+    return out
+  }
+  try {
+    if (existsSync(expanded)) {
+      if (statSync(expanded).isFile()) {
+        out.exists = true
+        out.content = readFileSync(expanded, 'utf8')
+      } else {
+        out.error = '路径不是文件'
+      }
+    }
+  } catch (error) {
+    out.error = errMsg(error)
+  }
+  return out
+}
+
+function buildPromptState(cfg) {
+  const { promptPaths, custom } = syncBuiltinPrompt()
+  const firstPromptPath = promptPaths[0] || ''
+  const installedContent = firstPromptPath ? readTextFile(firstPromptPath) : null
+  const bundledDefault = readTextFile(BUNDLED_SUMMARIZE_DEFAULT)
+  const upstreamDefault = readTextFile(upstreamDefaultPromptPath())
+  const directCustom = inspectDirectPrompt(cfg?.prompts?.summarize)
+  const directUsesCustom = Boolean(directCustom.configured && !directCustom.relative && directCustom.exists)
+  return {
+    builtin: {
+      installed: promptPaths.length > 0,
+      path: firstPromptPath,
+      content: installedContent ?? custom ?? upstreamDefault ?? bundledDefault ?? '',
+      customized: custom !== null,
+      hasUpstreamDefaultBackup: upstreamDefault !== null,
+      bundledDefaultPath: BUNDLED_SUMMARIZE_DEFAULT,
+    },
+    directCustom,
+    effective: {
+      direct: directUsesCustom ? 'direct-custom' : 'builtin',
+      cli: 'builtin',
+    },
   }
 }
 
@@ -521,6 +749,8 @@ export function apply(ctx, config = {}) {
     if (msInstalled) {
       try { cfg = await readMemsearchConfig() } catch (error) { configError = errMsg(error) }
     }
+    let prompt = null
+    try { prompt = buildPromptState(cfg) } catch (error) { configError = configError || errMsg(error) }
 
     const summarize = cfg?.plugins?.dsh?.summarize || {}
     const provider = cfg?.llm?.providers?.[PROVIDER_NAME] || {}
@@ -578,12 +808,14 @@ export function apply(ctx, config = {}) {
       providerName: PROVIDER_NAME,
       configPath: join(homedir(), '.memsearch', 'config.toml'),
       memsearch: { installed: msInstalled },
+      prompt,
       headlessPatchPath: headlessPatchPath(),
       activeMode: directActive ? 'direct' : 'headless',
       direct: {
         provider: summarize.provider || '',
         model: directModel,
         enabled: summarize.enabled !== false,
+        active: directActive,
         baseUrl: provider.base_url || '',
         apiKey: provider.api_key || '',
         type: provider.type || 'openai',
@@ -650,12 +882,72 @@ export function apply(ctx, config = {}) {
     const model = String(params.model || '').trim()
     if (!prov || !model) throw new Error('请选择 Provider 和 Model')
     writeHeadlessModel(prov, model)
-    if (memsearchInstalled()) {
-      await writeMemsearchConfig({ 'plugins.dsh.summarize.enabled': 'false' })
-    }
+    // Do not touch MemSearch's direct summarization switch here: CLI background
+    // default model and MemSearch defaults are independent responsibilities.
     return {
       ok: true,
       note: '已保存 CLI 后台默认模型（headless profile）。',
+    }
+  }
+
+  async function disableDirect() {
+    if (!memsearchInstalled()) {
+      throw new Error('未检测到 MemSearch 插件（@zilliz/memsearch-dsh），无法停用直连摘要。')
+    }
+    await writeMemsearchConfig({ 'plugins.dsh.summarize.enabled': 'false' })
+    return {
+      ok: true,
+      note: '已停用直连摘要，MemSearch 摘要将跟随 CLI 后台默认模型（headless）。',
+    }
+  }
+
+  async function saveBuiltinPrompt(params) {
+    if (!memsearchInstalled()) {
+      throw new Error('未检测到 MemSearch 插件（@zilliz/memsearch-dsh），无法保存内置摘要提示词。')
+    }
+    const text = String(params.text ?? '')
+    if (!text.trim()) throw new Error('提示词不能为空')
+    // Capture any freshly installed upstream default before overwriting.
+    syncBuiltinPrompt()
+    applyCustomBuiltinPrompt(text)
+    return {
+      ok: true,
+      note: '已保存内置摘要提示词：CLI 后台摘要和未配置专用提示词的直连摘要都会使用它。',
+    }
+  }
+
+  async function restoreBuiltinPrompt() {
+    if (!memsearchInstalled()) {
+      throw new Error('未检测到 MemSearch 插件（@zilliz/memsearch-dsh），无法恢复内置摘要提示词。')
+    }
+    restoreBuiltinPromptDefault()
+    return {
+      ok: true,
+      note: '已恢复为 MemSearch 原生默认摘要提示词。',
+    }
+  }
+
+  async function saveDirectPrompt(params) {
+    if (!memsearchInstalled()) {
+      throw new Error('未检测到 MemSearch 插件（@zilliz/memsearch-dsh），无法保存直连专用提示词。')
+    }
+    const text = String(params.text ?? '')
+    if (!text.trim()) throw new Error('提示词不能为空')
+    let cfg
+    try { cfg = await readMemsearchConfig() } catch (error) {
+      throw new Error(`读取 memsearch 配置失败：${errMsg(error)}`)
+    }
+    const info = inspectDirectPrompt(cfg?.prompts?.summarize)
+    if (!info.configured) {
+      throw new Error('未配置直连专用提示词路径（[prompts] summarize），请先在 ~/.memsearch/config.toml 中配置文件路径。')
+    }
+    if (info.relative) {
+      throw new Error('直连专用提示词使用相对路径，设置页无法安全定位该文件；请改为绝对路径后再保存。')
+    }
+    writeTextFile(info.path, text)
+    return {
+      ok: true,
+      note: '已保存直连专用提示词，仅对 MemSearch 直连摘要生效。',
     }
   }
 
@@ -710,6 +1002,18 @@ export function apply(ctx, config = {}) {
         case 'saveHeadless':
           result = await saveHeadless(params)
           break
+        case 'disableDirect':
+          result = await disableDirect()
+          break
+        case 'saveBuiltinPrompt':
+          result = await saveBuiltinPrompt(params)
+          break
+        case 'restoreBuiltinPrompt':
+          result = await restoreBuiltinPrompt()
+          break
+        case 'saveDirectPrompt':
+          result = await saveDirectPrompt(params)
+          break
         default:
           sendJson(res, 400, { ok: false, message: `unknown method: ${method}` })
           return
@@ -723,6 +1027,12 @@ export function apply(ctx, config = {}) {
   if (!webServer || typeof webServer.register !== 'function') {
     ctx.logger?.warn?.('[dsh-default-config] webServer is unavailable; settings API not mounted')
     return
+  }
+  // Restore a saved built-in prompt immediately after a memsearch-dsh upgrade
+  // or reinstall replaced its prompts/summarize.txt, even if the settings page
+  // is never opened in this DSH run.
+  try { syncBuiltinPrompt() } catch (error) {
+    ctx.logger?.warn?.(`[dsh-default-config] prompt sync failed: ${errMsg(error)}`)
   }
   const register = () => webServer.register({ kind: 'prefix', path: API_PATH, handler })
   if (typeof ctx.effect === 'function') {

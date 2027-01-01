@@ -13,19 +13,45 @@ window.__ModuleLoader__.load({
       zh: {
         nav: "默认配置",
         title: "默认配置",
-        subtitle: "选择要配置的默认模型：DSH CLI 后台任务（headless profile），或 MemSearch 摘要的直连 API。",
+        subtitle: "选择要配置的默认模型：DSH CLI 后台任务（headless profile），或 MemSearch 的模型与提示词默认配置。",
         targetLabel: "配置对象",
         targetCli: "CLI 后台任务默认模型（headless）",
-        targetMs: "MemSearch 摘要直连 API",
+        targetMs: "MemSearch 默认配置",
         targetMsUnavailable: "（未安装 MemSearch）",
-        msNotInstalledHint: "未检测到 MemSearch 插件（@zilliz/memsearch-dsh），安装后才能配置 MemSearch 摘要模型；目前可先配置 CLI 后台任务默认模型。",
+        msNotInstalledHint: "未检测到 MemSearch 插件（@zilliz/memsearch-dsh），安装后才能配置 MemSearch 的直连 API 与摘要提示词；目前可先配置 CLI 后台任务默认模型。",
         currentLabel: "当前配置：",
         statusCli: "CLI 后台默认模型：",
         statusMs: "MemSearch 摘要：",
         msFollowsCli: "跟随 CLI 后台默认模型",
         modeDirect: "直连 API（MemSearch）",
         modeHeadless: "CLI 后台默认模型",
-        directDesc: "仅对 MemSearch 摘要生效：用 API Key 直接调用模型接口生成摘要，每次只发送摘要提示词和本轮对话（最多 6000 字符），不启动子代理，token 消耗明显更低。",
+        directSectionTitle: "直连 API 配置",
+        directDesc: "可选。填写后 MemSearch 摘要直接调用模型接口生成，不启动子代理，token 消耗更低；不填写或停用直连时，摘要会跟随 CLI 后台默认模型（headless）。",
+        directEnabledNote: "直连已启用：MemSearch 摘要把模型请求发往下方配置的接口，不再走 CLI 后台默认模型。",
+        directInactiveNote: "直连未启用：MemSearch 摘要跟随 CLI 后台默认模型（headless）。如需直连，请填写下方配置并保存。",
+        disableDirect: "停用直连，跟随 CLI 后台默认",
+        promptSectionTitle: "摘要提示词",
+        promptSectionDesc: "修改会直接写入 memsearch-dsh 的提示词文件；插件升级或重装覆盖后，会在加载时自动恢复你的版本。只写提示规则即可，对话记录（Transcript）会自动追加在后面；{{AGENT_NAME}} 会替换为当前 Agent 名称。",
+        promptFile: "文件：{path}",
+        builtinPromptTitle: "内置摘要提示词",
+        builtinPromptScope: "作用范围：CLI 后台默认模型（headless）始终使用；MemSearch 直连在未配置专用提示词（或专用文件不存在）时使用。",
+        builtinPromptStatusDefault: "当前：MemSearch 原生默认（已备份，可随时恢复）",
+        builtinPromptStatusCustom: "当前：已自定义（插件升级后会自动写回此版本）",
+        saveBuiltinPrompt: "保存内置提示词",
+        restoreBuiltinDefault: "恢复 MemSearch 默认",
+        promptEmpty: "提示词不能为空。",
+        directPromptTitle: "直连专用提示词（优先级更高）",
+        directPromptNotConfigured: "未配置直连专用提示词（~/.memsearch/config.toml 的 [prompts] summarize）。MemSearch 直连会回退使用上面的内置摘要提示词。",
+        directPromptScope: "作用范围：仅 MemSearch 直连摘要生效，优先级高于内置摘要提示词；配置后直连摘要不再使用内置提示词。CLI 后台默认模型不使用此文件，始终使用内置摘要提示词。",
+        directPromptMissing: "配置的提示词文件不存在，直连当前会回退使用内置摘要提示词；可在此填写内容并保存，会在该路径创建文件。",
+        directPromptRelative: "配置的是相对路径，设置页无法安全定位该文件（实际按项目目录解析），因此不在这里编辑；请改成绝对路径后再试。",
+        directPromptError: "读取直连专用提示词失败：{error}",
+        saveDirectPrompt: "保存直连专用提示词",
+        effectivePrefix: "当前生效：",
+        effectiveDirect: "MemSearch 直连 → {source}",
+        effectiveCli: "CLI 后台默认模型 → 内置摘要提示词",
+        sourceDirectCustom: "直连专用提示词",
+        sourceBuiltin: "内置摘要提示词",
         builtinSource: "内置模型",
         builtinManual: "手动填写（自定义 Base URL / Key）",
         builtinOnlyChat: "只列出 DSH 中 openai-completions（Chat Completions）协议的 Provider；使用 Responses 协议的网关和 ACP 子代理不会出现在这里。",
@@ -67,19 +93,45 @@ window.__ModuleLoader__.load({
       en: {
         nav: "Default configuration",
         title: "Default configuration",
-        subtitle: "Choose what to configure: the default model for DSH CLI background tasks (headless profile), or a direct API backend for MemSearch summarization.",
+        subtitle: "Choose what to configure: the default model for DSH CLI background tasks (headless profile), or MemSearch model and prompt defaults.",
         targetLabel: "Configure",
         targetCli: "CLI background task default model (headless)",
-        targetMs: "MemSearch summary direct API",
+        targetMs: "MemSearch defaults",
         targetMsUnavailable: " (MemSearch not installed)",
-        msNotInstalledHint: "MemSearch plugin (@zilliz/memsearch-dsh) was not detected. Install it to configure the MemSearch summary model; you can still configure the CLI background default model.",
+        msNotInstalledHint: "MemSearch plugin (@zilliz/memsearch-dsh) was not detected. Install it to configure MemSearch direct API and summary prompt; you can still configure the CLI background default model.",
         currentLabel: "Current: ",
         statusCli: "CLI background model: ",
         statusMs: "MemSearch summary: ",
         msFollowsCli: "follows CLI background model",
         modeDirect: "Direct API (MemSearch)",
         modeHeadless: "CLI background model",
-        directDesc: "Applies to MemSearch summarization only: calls the model API directly with your API key; each summary only sends the summarize prompt and this turn's transcript (up to 6000 chars), without booting a sub-agent. Much cheaper in tokens.",
+        directSectionTitle: "Direct API configuration",
+        directDesc: "Optional. When configured, MemSearch summarizes via the model API directly without booting a sub-agent, using far fewer tokens. Leave it empty or disabled and summaries follow the CLI background default model (headless).",
+        directEnabledNote: "Direct API is enabled: MemSearch summaries use the endpoint below instead of the CLI background default model.",
+        directInactiveNote: "Direct API is not enabled: MemSearch summaries follow the CLI background default model (headless). Fill in the configuration below and save to use direct API.",
+        disableDirect: "Disable direct API, follow CLI background model",
+        promptSectionTitle: "Summarization prompt",
+        promptSectionDesc: "Edits are written directly to memsearch-dsh's prompt file; if a plugin upgrade or reinstall overwrites it, your version is restored automatically on load. Keep only instructions here — the Transcript is appended automatically, and {{AGENT_NAME}} is replaced with the current agent name.",
+        promptFile: "File: {path}",
+        builtinPromptTitle: "Built-in summarization prompt",
+        builtinPromptScope: "Applies to: CLI background default model (headless) always; MemSearch direct API when no dedicated prompt is configured (or its file does not exist).",
+        builtinPromptStatusDefault: "Current: MemSearch native default (backed up, can restore anytime)",
+        builtinPromptStatusCustom: "Current: customized (restored automatically after plugin upgrades)",
+        saveBuiltinPrompt: "Save built-in prompt",
+        restoreBuiltinDefault: "Restore MemSearch default",
+        promptEmpty: "The prompt cannot be empty.",
+        directPromptTitle: "Direct-only prompt (higher priority)",
+        directPromptNotConfigured: "No direct-only prompt is configured ([prompts] summarize in ~/.memsearch/config.toml). MemSearch direct API falls back to the built-in summarization prompt above.",
+        directPromptScope: "Applies to: MemSearch direct API only, with higher priority than the built-in prompt; once configured, direct API no longer uses the built-in prompt. The CLI background default model never uses this file and always uses the built-in prompt.",
+        directPromptMissing: "The configured prompt file does not exist, so direct API currently falls back to the built-in prompt. You can enter content here and save to create the file at that path.",
+        directPromptRelative: "The configured path is relative, so the settings page cannot safely locate it (it resolves against the project directory). Edit the path to an absolute one to edit it here.",
+        directPromptError: "Failed to read the direct-only prompt: {error}",
+        saveDirectPrompt: "Save direct-only prompt",
+        effectivePrefix: "Currently effective: ",
+        effectiveDirect: "MemSearch direct → {source}",
+        effectiveCli: "CLI background default model → built-in prompt",
+        sourceDirectCustom: "direct-only prompt",
+        sourceBuiltin: "built-in prompt",
         builtinSource: "DSH model",
         builtinManual: "Manual entry (custom Base URL / Key)",
         builtinOnlyChat: "Only DSH providers using the openai-completions (Chat Completions) protocol are listed; Responses-protocol gateways and ACP sub-agents are not shown here.",
@@ -188,6 +240,53 @@ window.__ModuleLoader__.load({
       "  font-weight: 600;",
       "}",
       ".msp-form { display: flex; flex-direction: column; gap: 10px; }",
+      ".msp-section { display: flex; flex-direction: column; gap: 10px; }",
+      ".msp-section + .msp-section { padding-top: 16px; border-top: 1px solid var(--msp-border); }",
+      ".msp-section-title { margin: 0; font-size: 14px; font-weight: 600; color: var(--msp-text); }",
+      ".msp-prompt-block {",
+      "  display: flex;",
+      "  flex-direction: column;",
+      "  gap: 8px;",
+      "  padding: 12px;",
+      "  border: 1px solid var(--msp-border);",
+      "  border-radius: 10px;",
+      "  background: var(--dsw-alias-settings-card-fill, var(--msp-card));",
+      "}",
+      ".msp-prompt-title { font-size: 13px; font-weight: 600; color: var(--msp-text); }",
+      ".msp-path { margin: 0; font-size: 12px; line-height: 18px; color: var(--msp-text-3); word-break: break-all; }",
+      ".msp-textarea {",
+      "  width: 100%;",
+      "  min-height: 220px;",
+      "  padding: 10px 12px;",
+      "  border-radius: 8px;",
+      "  border: 1px solid var(--msp-border);",
+      "  background: var(--msp-field);",
+      "  color: var(--msp-text);",
+      "  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;",
+      "  font-size: 12px;",
+      "  line-height: 1.55;",
+      "  resize: vertical;",
+      "  outline: none;",
+      "  box-sizing: border-box;",
+      "}",
+      ".msp-textarea:hover:not(:disabled) { border-color: var(--msp-border-strong); }",
+      ".msp-textarea:focus-visible {",
+      "  border-color: var(--msp-accent);",
+      "  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 25%, transparent);",
+      "}",
+      ".msp-textarea:disabled { opacity: 0.75; cursor: default; }",
+      "html[data-ds-dark-theme] .msp-textarea { color-scheme: dark; }",
+      ".msp-effective {",
+      "  display: flex;",
+      "  flex-direction: column;",
+      "  gap: 2px;",
+      "  padding: 8px 10px;",
+      "  border-radius: 8px;",
+      "  background: var(--msp-field);",
+      "  font-size: 12px;",
+      "  line-height: 18px;",
+      "  color: var(--msp-text-2);",
+      "}",
       ".msp-row { display: flex; align-items: center; gap: 10px; min-width: 0; }",
       ".msp-label { flex: none; min-width: 78px; font-size: 13px; color: var(--msp-text-2); }",
       ".msp-input, .msp-select {",
@@ -344,12 +443,19 @@ window.__ModuleLoader__.load({
         var busy = _busy[0], setBusy = _busy[1];
         var _msg = React.useState(null);
         var msg = _msg[0], setMsg = _msg[1];
+        var _builtinPrompt = React.useState("");
+        var builtinPrompt = _builtinPrompt[0], setBuiltinPrompt = _builtinPrompt[1];
+        var _directPrompt = React.useState("");
+        var directPrompt = _directPrompt[0], setDirectPrompt = _directPrompt[1];
 
         function load() {
           apiCall("state").then(function (st) {
             setData(st);
             var msAvailable = Boolean(st.memsearch && st.memsearch.installed);
             setMode(st.activeMode === "direct" && msAvailable ? "direct" : "headless");
+            var pr = st.prompt || {};
+            setBuiltinPrompt((pr.builtin && pr.builtin.content) || "");
+            setDirectPrompt((pr.directCustom && pr.directCustom.content) || "");
             setDirect({
               baseUrl: st.direct.baseUrl || "",
               apiKey: st.direct.apiKey || "",
@@ -413,6 +519,56 @@ window.__ModuleLoader__.load({
 
         function savedText(r) {
           return (r && r.note ? r.note : t("saved")) + " " + t("restartHint");
+        }
+
+        function savedPromptText(r) {
+          return (r && r.note ? r.note : t("saved"));
+        }
+
+        function doDisableDirect() {
+          setBusy("disableDirect");
+          setMsg(null);
+          apiCall("disableDirect").then(function (r) {
+            setMsg({ kind: "ok", text: savedText(r) });
+            load();
+          }).catch(function (e) {
+            setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
+          }).finally(function () { setBusy(""); });
+        }
+
+        function doSaveBuiltinPrompt() {
+          if (!builtinPrompt.trim()) { setMsg({ kind: "err", text: t("promptEmpty") }); return; }
+          setBusy("saveBuiltinPrompt");
+          setMsg(null);
+          apiCall("saveBuiltinPrompt", { text: builtinPrompt }).then(function (r) {
+            setMsg({ kind: "ok", text: savedPromptText(r) });
+            load();
+          }).catch(function (e) {
+            setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
+          }).finally(function () { setBusy(""); });
+        }
+
+        function doRestoreBuiltinPrompt() {
+          setBusy("restoreBuiltinPrompt");
+          setMsg(null);
+          apiCall("restoreBuiltinPrompt").then(function (r) {
+            setMsg({ kind: "ok", text: savedPromptText(r) });
+            load();
+          }).catch(function (e) {
+            setMsg({ kind: "err", text: "恢复失败：" + (e.message || e) });
+          }).finally(function () { setBusy(""); });
+        }
+
+        function doSaveDirectPrompt() {
+          if (!directPrompt.trim()) { setMsg({ kind: "err", text: t("promptEmpty") }); return; }
+          setBusy("saveDirectPrompt");
+          setMsg(null);
+          apiCall("saveDirectPrompt", { text: directPrompt }).then(function (r) {
+            setMsg({ kind: "ok", text: savedPromptText(r) });
+            load();
+          }).catch(function (e) {
+            setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
+          }).finally(function () { setBusy(""); });
         }
 
         function doSaveDirect() {
@@ -598,23 +754,135 @@ window.__ModuleLoader__.load({
           );
         }
 
-        var saveDisabled = !!busy || (builtinMode && (builtinKeyBad || !builtinModel));
+        var saveDisabled = !!busy || (builtinMode ? (builtinKeyBad || !builtinModel) : (!direct.baseUrl.trim() || !direct.model.trim()));
 
-        var directPanel = React.createElement("div", { className: "msp-form" },
+        var directActions = [
+          React.createElement("button", {
+            key: "save",
+            type: "button",
+            className: "msp-btn-primary",
+            disabled: saveDisabled,
+            onClick: doSaveDirect
+          }, busy === "saveDirect" ? t("saving") : t("saveDirect"))
+        ];
+        if (data.direct && data.direct.active) {
+          directActions.push(React.createElement("button", {
+            key: "disable",
+            type: "button",
+            className: "msp-btn",
+            disabled: !!busy,
+            onClick: doDisableDirect
+          }, busy === "disableDirect" ? t("saving") : t("disableDirect")));
+        }
+
+        var directSection = React.createElement("div", { className: "msp-section" },
+          React.createElement("h3", { className: "msp-section-title" }, t("directSectionTitle")),
+          React.createElement("p", { className: "msp-sub" }, data.direct && data.direct.active ? t("directEnabledNote") : t("directInactiveNote")),
           React.createElement("p", { className: "msp-sub" }, t("directDesc")),
           builtinRow,
           baseUrlRow,
           apiKeyRow,
           apiKeyHintEl,
           modelRow,
+          React.createElement("div", { className: "msp-actions" }, directActions)
+        );
+
+        var promptInfo = data.prompt || {};
+        var builtinInfo = promptInfo.builtin || {};
+        var directCustomInfo = promptInfo.directCustom || {};
+
+        var builtinPromptBlock = React.createElement("div", { className: "msp-prompt-block" },
+          React.createElement("span", { className: "msp-prompt-title" }, t("builtinPromptTitle")),
+          React.createElement("p", { className: "msp-sub" }, t("builtinPromptScope")),
+          builtinInfo.path
+            ? React.createElement("p", { className: "msp-path" }, t("promptFile", { path: builtinInfo.path }))
+            : null,
+          React.createElement("p", { className: builtinInfo.customized ? "msp-warn" : "msp-sub" },
+            builtinInfo.customized ? t("builtinPromptStatusCustom") : t("builtinPromptStatusDefault")),
+          React.createElement("textarea", {
+            className: "msp-textarea",
+            rows: 12,
+            spellCheck: false,
+            value: builtinPrompt,
+            onChange: function (e) { setBuiltinPrompt(e.target.value); setMsg(null); }
+          }),
           React.createElement("div", { className: "msp-actions" },
             React.createElement("button", {
               type: "button",
               className: "msp-btn-primary",
-              disabled: saveDisabled,
-              onClick: doSaveDirect
-            }, busy === "saveDirect" ? t("saving") : t("saveDirect"))
+              disabled: !!busy || !builtinPrompt.trim(),
+              onClick: doSaveBuiltinPrompt
+            }, busy === "saveBuiltinPrompt" ? t("saving") : t("saveBuiltinPrompt")),
+            React.createElement("button", {
+              type: "button",
+              className: "msp-btn",
+              disabled: !!busy,
+              onClick: doRestoreBuiltinPrompt
+            }, busy === "restoreBuiltinPrompt" ? t("saving") : t("restoreBuiltinDefault"))
           )
+        );
+
+        var directPromptBlock;
+        if (!directCustomInfo.configured) {
+          directPromptBlock = React.createElement("div", { className: "msp-prompt-block" },
+            React.createElement("span", { className: "msp-prompt-title" }, t("directPromptTitle")),
+            React.createElement("p", { className: "msp-sub" }, t("directPromptNotConfigured"))
+          );
+        } else {
+          var directPromptEditable = !directCustomInfo.relative;
+          var directPromptNote = null;
+          if (directCustomInfo.relative) {
+            directPromptNote = React.createElement("p", { className: "msp-warn" }, t("directPromptRelative"));
+          } else if (directCustomInfo.error) {
+            directPromptNote = React.createElement("p", { className: "msp-warn" }, t("directPromptError", { error: directCustomInfo.error }));
+          } else if (!directCustomInfo.exists) {
+            directPromptNote = React.createElement("p", { className: "msp-warn" }, t("directPromptMissing"));
+          }
+          directPromptBlock = React.createElement("div", { className: "msp-prompt-block" },
+            React.createElement("span", { className: "msp-prompt-title" }, t("directPromptTitle")),
+            React.createElement("p", { className: "msp-sub" }, t("directPromptScope")),
+            React.createElement("p", { className: "msp-path" }, t("promptFile", { path: directCustomInfo.path || directCustomInfo.rawPath || "" })),
+            directPromptNote,
+            React.createElement("textarea", {
+              className: "msp-textarea",
+              rows: 12,
+              spellCheck: false,
+              disabled: !directPromptEditable,
+              value: directPrompt,
+              onChange: function (e) { setDirectPrompt(e.target.value); setMsg(null); }
+            }),
+            directPromptEditable
+              ? React.createElement("div", { className: "msp-actions" },
+                React.createElement("button", {
+                  type: "button",
+                  className: "msp-btn-primary",
+                  disabled: !!busy || !directPrompt.trim(),
+                  onClick: doSaveDirectPrompt
+                }, busy === "saveDirectPrompt" ? t("saving") : t("saveDirectPrompt"))
+              )
+              : null
+          );
+        }
+
+        var effectiveDirectSource = promptInfo.effective && promptInfo.effective.direct === "direct-custom"
+          ? t("sourceDirectCustom")
+          : t("sourceBuiltin");
+        var effectiveBox = React.createElement("div", { className: "msp-effective" },
+          React.createElement("span", null, t("effectivePrefix") + t("effectiveDirect", { source: effectiveDirectSource })),
+          React.createElement("span", null, t("effectiveCli"))
+        );
+
+        var promptSection = React.createElement("div", { className: "msp-section" },
+          React.createElement("h3", { className: "msp-section-title" }, t("promptSectionTitle")),
+          React.createElement("p", { className: "msp-sub" }, t("promptSectionDesc")),
+          effectiveBox,
+          builtinPromptBlock,
+          directPromptBlock
+        );
+
+        var directPanel = React.createElement("div", { className: "msp-form" },
+          directSection,
+          promptSection
         );
 
         var headlessPanel = React.createElement("div", { className: "msp-form" },
