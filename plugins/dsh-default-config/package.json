@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-default-config",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "DSH settings page for the CLI background (headless) default model and MemSearch defaults (optional direct API and summarization prompt).",
   "type": "module",

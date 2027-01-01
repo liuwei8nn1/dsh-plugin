@@ -13,16 +13,12 @@ window.__ModuleLoader__.load({
       zh: {
         nav: "默认配置",
         title: "默认配置",
-        subtitle: "选择要配置的默认模型：DSH CLI 后台任务（headless profile），或 MemSearch 的模型与提示词默认配置。",
+        loading: "加载中…",
         targetLabel: "配置对象",
         targetCli: "CLI 后台任务默认模型（headless）",
         targetMs: "MemSearch 默认配置",
         targetMsUnavailable: "（未安装 MemSearch）",
         msNotInstalledHint: "未检测到 MemSearch 插件（@zilliz/memsearch-dsh），安装后才能配置 MemSearch 的直连 API 与摘要提示词；目前可先配置 CLI 后台任务默认模型。",
-        currentLabel: "当前配置：",
-        statusCli: "CLI 后台默认模型：",
-        statusMs: "MemSearch 摘要：",
-        msFollowsCli: "跟随 CLI 后台默认模型",
         modeDirect: "直连 API（MemSearch）",
         modeHeadless: "CLI 后台默认模型",
         directSectionTitle: "直连 API 配置",
@@ -93,16 +89,12 @@ window.__ModuleLoader__.load({
       en: {
         nav: "Default configuration",
         title: "Default configuration",
-        subtitle: "Choose what to configure: the default model for DSH CLI background tasks (headless profile), or MemSearch model and prompt defaults.",
+        loading: "Loading…",
         targetLabel: "Configure",
         targetCli: "CLI background task default model (headless)",
         targetMs: "MemSearch defaults",
         targetMsUnavailable: " (MemSearch not installed)",
         msNotInstalledHint: "MemSearch plugin (@zilliz/memsearch-dsh) was not detected. Install it to configure MemSearch direct API and summary prompt; you can still configure the CLI background default model.",
-        currentLabel: "Current: ",
-        statusCli: "CLI background model: ",
-        statusMs: "MemSearch summary: ",
-        msFollowsCli: "follows CLI background model",
         modeDirect: "Direct API (MemSearch)",
         modeHeadless: "CLI background model",
         directSectionTitle: "Direct API configuration",
@@ -202,20 +194,6 @@ window.__ModuleLoader__.load({
       ".msp-root *, .msp-root *::before, .msp-root *::after { box-sizing: border-box; }",
       ".msp-title { font-size: 16px; font-weight: 600; margin: 0; color: var(--msp-text); }",
       ".msp-sub { margin: 0; font-size: 12px; line-height: 18px; color: var(--msp-text-2); }",
-      ".msp-card {",
-      "  display: flex;",
-      "  flex-direction: column;",
-      "  align-items: flex-start;",
-      "  gap: 4px;",
-      "  padding: 10px 12px;",
-      "  border-radius: 10px;",
-      "  border: 1px solid var(--dsw-alias-settings-card-stroke, var(--msp-border));",
-      "  background: var(--dsw-alias-settings-card-fill, var(--msp-card));",
-      "  font-size: 13px;",
-      "}",
-      ".msp-status-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; min-width: 0; }",
-      ".msp-card-label { color: var(--msp-text-2); }",
-      ".msp-card strong { color: var(--msp-text); font-weight: 600; word-break: break-all; }",
       ".msp-tabs { display: flex; gap: 8px; }",
       ".msp-tab {",
       "  appearance: none;",
@@ -621,14 +599,9 @@ window.__ModuleLoader__.load({
           return React.createElement("div", { className: "msp-root" },
             React.createElement("h2", { className: "msp-title" }, t("title")),
             msgEl,
-            !msg ? React.createElement("div", { className: "msp-loading" }, t("subtitle")) : null
+            !msg ? React.createElement("div", { className: "msp-loading" }, t("loading")) : null
           );
         }
-
-        var statusCliText = (data.headless.provider || "—") + " / " + (data.headless.model || "—");
-        var statusMsText = data.activeMode === "direct"
-          ? t("directActive") + " · " + (data.direct.model || "—")
-          : t("msFollowsCli");
 
         var groups = (data.catalog && data.catalog.groups) || [];
         var headlessGroup = null;
@@ -952,17 +925,6 @@ window.__ModuleLoader__.load({
 
         return React.createElement("div", { className: "msp-root" },
           React.createElement("h2", { className: "msp-title" }, t("title")),
-          React.createElement("p", { className: "msp-sub" }, t("subtitle")),
-          React.createElement("div", { className: "msp-card" },
-            React.createElement("div", { className: "msp-status-line" },
-              React.createElement("span", { className: "msp-card-label" }, t("statusCli")),
-              React.createElement("strong", null, statusCliText)
-            ),
-            React.createElement("div", { className: "msp-status-line" },
-              React.createElement("span", { className: "msp-card-label" }, t("statusMs")),
-              React.createElement("strong", null, statusMsText)
-            )
-          ),
           data.configError ? React.createElement("div", { className: "msp-msg is-err" }, "memsearch 配置读取失败：" + data.configError) : null,
           targetRow,
           !msInstalled ? React.createElement("p", { className: "msp-sub" }, t("msNotInstalledHint")) : null,
