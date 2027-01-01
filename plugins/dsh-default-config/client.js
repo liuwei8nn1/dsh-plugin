@@ -426,11 +426,15 @@ window.__ModuleLoader__.load({
         var _directPrompt = React.useState("");
         var directPrompt = _directPrompt[0], setDirectPrompt = _directPrompt[1];
 
-        function load() {
+        function load(keepMode) {
           apiCall("state").then(function (st) {
             setData(st);
             var msAvailable = Boolean(st.memsearch && st.memsearch.installed);
-            setMode(st.activeMode === "direct" && msAvailable ? "direct" : "headless");
+            if (keepMode) {
+              if (!msAvailable) setMode("headless");
+            } else {
+              setMode(st.activeMode === "direct" && msAvailable ? "direct" : "headless");
+            }
             var pr = st.prompt || {};
             setBuiltinPrompt((pr.builtin && pr.builtin.content) || "");
             setDirectPrompt((pr.directCustom && pr.directCustom.content) || "");
@@ -508,7 +512,7 @@ window.__ModuleLoader__.load({
           setMsg(null);
           apiCall("disableDirect").then(function (r) {
             setMsg({ kind: "ok", text: savedText(r) });
-            load();
+            load(true);
           }).catch(function (e) {
             setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
           }).finally(function () { setBusy(""); });
@@ -520,7 +524,7 @@ window.__ModuleLoader__.load({
           setMsg(null);
           apiCall("saveBuiltinPrompt", { text: builtinPrompt }).then(function (r) {
             setMsg({ kind: "ok", text: savedPromptText(r) });
-            load();
+            load(true);
           }).catch(function (e) {
             setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
           }).finally(function () { setBusy(""); });
@@ -531,7 +535,7 @@ window.__ModuleLoader__.load({
           setMsg(null);
           apiCall("restoreBuiltinPrompt").then(function (r) {
             setMsg({ kind: "ok", text: savedPromptText(r) });
-            load();
+            load(true);
           }).catch(function (e) {
             setMsg({ kind: "err", text: "恢复失败：" + (e.message || e) });
           }).finally(function () { setBusy(""); });
@@ -543,7 +547,7 @@ window.__ModuleLoader__.load({
           setMsg(null);
           apiCall("saveDirectPrompt", { text: directPrompt }).then(function (r) {
             setMsg({ kind: "ok", text: savedPromptText(r) });
-            load();
+            load(true);
           }).catch(function (e) {
             setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
           }).finally(function () { setBusy(""); });
@@ -561,7 +565,7 @@ window.__ModuleLoader__.load({
             setMsg(null);
             apiCall("saveDirect", { builtinProvider: builtinId, model: builtinModel }).then(function (r) {
               setMsg({ kind: "ok", text: savedText(r) });
-              load();
+              load(true);
             }).catch(function (e) {
               setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
             }).finally(function () { setBusy(""); });
@@ -573,7 +577,7 @@ window.__ModuleLoader__.load({
           setMsg(null);
           apiCall("saveDirect", { baseUrl: direct.baseUrl.trim(), apiKey: direct.apiKey.trim(), model: direct.model.trim() }).then(function (r) {
             setMsg({ kind: "ok", text: savedText(r) });
-            load();
+            load(true);
           }).catch(function (e) {
             setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
           }).finally(function () { setBusy(""); });
@@ -585,7 +589,7 @@ window.__ModuleLoader__.load({
           setMsg(null);
           apiCall("saveHeadless", { provider: headless.provider, model: headless.model }).then(function (r) {
             setMsg({ kind: "ok", text: savedText(r) });
-            load();
+            load(true);
           }).catch(function (e) {
             setMsg({ kind: "err", text: "保存失败：" + (e.message || e) });
           }).finally(function () { setBusy(""); });
